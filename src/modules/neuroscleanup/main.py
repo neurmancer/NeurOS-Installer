@@ -24,6 +24,8 @@ def run():
     result = subprocess.run(["chroot", str(root), "getent", "passwd", "neuro"], capture_output=True)
     if result.returncode == 0:
         subprocess.run(["chroot", str(root), "userdel", "--force", "--remove", "neuro"], check=True)
+    elif result.returncode != 2:
+        return ("Live user check failed", "Could not verify removal of the live account from the target.")
     (root / "etc/mkinitcpio.d/linux-neuros.preset").write_text(
         'ALL_kver="/boot/vmlinuz-linux-neuros"\nPRESETS=(default)\ndefault_image="/boot/initramfs-linux-neuros.img"\n')
     subprocess.run(["chroot", str(root), "passwd", "--lock", "root"], check=True)

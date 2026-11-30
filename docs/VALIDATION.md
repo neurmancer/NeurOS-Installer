@@ -9,11 +9,17 @@ it is development software until its complete path has been tested.
 - Eleven host preview checks passed for fonts, navigation and validation. These
   do not validate Calamares or an installation.
 - The November 25 ISO's saved manifest and embedded package list identify
-  installer `0.1.0-7`; the package directory contains local archives through
-  that revision. Verify the archive against the intended current source and
-  preserve the actual inputs when making a new image.
-- Three backend checks are recorded as passing: host-root rejection, scoped
-  cleanup and disk replacement detection. These are not end-to-end disk tests.
+  installer `0.1.0-7`. A newer `0.1.0-8` package can be rebuilt from this
+  checkout; it has not been tested in that existing image. Verify and preserve
+  the actual inputs when making a new image.
+- Local backend checks cover host-root rejection, scoped cleanup, disk identity,
+  application choices and boot-job behavior with mocked system commands. The
+  disposable VM helper's create-only behavior is also checked. These are not
+  end-to-end disk tests.
+- A display-only offscreen Calamares check loads the actual branded locale and
+  keyboard QML pages with the installer's Qt styles. It does not exercise page
+  interaction, partitioning or the live desktop. Run it with
+  `bash scripts/check-calamares-ui.sh` on a host with Calamares installed.
 - Newer development ISO files exist, but no completed install and independent
   boot from them is recorded here.
 
@@ -46,11 +52,12 @@ configuration on the development host.
 From this repository, replace the example ISO with the verified candidate. The
 state directory must not already exist. The script attaches only its new virtual
 disk, and retains that disk and its firmware variables for the later boot.
-Currently `create` also launches the installer VM immediately. Use `install`
-only if you need to restart the VM with the ISO attached.
+`create` prepares the disk and firmware without launching QEMU; `install`
+attaches the ISO and starts the VM.
 
 ```sh
 bash scripts/run-install-vm.sh create build/beta-vm ../NeurOS-ISO/out/CANDIDATE.iso
+bash scripts/run-install-vm.sh install build/beta-vm ../NeurOS-ISO/out/CANDIDATE.iso
 # After installation and shutdown, boot without the ISO:
 bash scripts/run-install-vm.sh boot build/beta-vm
 ```

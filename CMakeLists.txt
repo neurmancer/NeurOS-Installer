@@ -11,7 +11,8 @@ install(DIRECTORY src/app/ DESTINATION share/neuros-installer/app FILES_MATCHING
 install(DIRECTORY src/branding/NeurOS DESTINATION share/neuros-installer/branding)
 
 install(DIRECTORY src/etc/calamares DESTINATION /etc)
-install(DIRECTORY src/modules/ DESTINATION lib/neuros-installer/modules)
+install(DIRECTORY src/modules/ DESTINATION lib/neuros-installer/modules
+        PATTERN "__pycache__" EXCLUDE PATTERN "*.pyc" EXCLUDE)
 install(DIRECTORY src/branding/NeurOS DESTINATION share/calamares/branding)
 install(PROGRAMS scripts/neuros-install-system DESTINATION bin)
 install(FILES packaging/neuros-installer.desktop DESTINATION share/applications)

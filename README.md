@@ -78,6 +78,8 @@ Calamares users job creates the selected account. `neurosboot` generates the
 matching initramfs and stages systemd-boot → NeurOS → Linux. Cancel is available
 before installation, disabled during disk writes, and errors are reported by
 the actual job queue. A failed install is not automatically rolled back.
+The installer selects the Basic Qt Quick Controls and Fusion widget styles so
+its branded pages load consistently regardless of the live desktop theme.
 
 This configuration is **under validation**, not a completed release. Read
 [the validation checklist](docs/VALIDATION.md) for evidence and remaining checks. Do not invoke the config

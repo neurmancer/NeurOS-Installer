@@ -14,14 +14,26 @@ def run():
     root = Path(libcalamares.globalstorage.value("rootMountPoint") or "/").resolve()
     if root == Path("/") or not (root / "etc/os-release").is_file():
         return ("Invalid target", "A mounted target system is required.")
-    operations = libcalamares.globalstorage.value("packageOperations") or []
+    operations = libcalamares.globalstorage.value("packageOperations")
+    if operations is None:
+        operations = []
+    if not isinstance(operations, list):
+        return ("Invalid application selection", "Package selection data is invalid.")
     selected = set()
     for operation in operations:
         if not isinstance(operation, dict):
             return ("Invalid application selection", "Package selection data is invalid.")
         for key in ("install", "try_install"):
-            for item in operation.get(key, []):
-                name = item if isinstance(item, str) else item.get("package", "")
+            items = operation.get(key, [])
+            if not isinstance(items, list):
+                return ("Invalid application selection", "Package selection data is invalid.")
+            for item in items:
+                if isinstance(item, str):
+                    name = item
+                elif isinstance(item, dict) and isinstance(item.get("package"), str):
+                    name = item["package"]
+                else:
+                    return ("Invalid application selection", "Package selection data is invalid.")
                 if name in OPTIONAL_APPS:
                     selected.add(name)
     # Verify the image really contains every offered package. Otherwise a checked

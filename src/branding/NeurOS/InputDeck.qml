@@ -15,13 +15,21 @@ Item {
             columns: 2; Layout.fillWidth: true; columnSpacing: 22; rowSpacing: 8
             Text { text: "KEYBOARD LAYOUT"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
             Text { text: "LAYOUT VARIANT"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
-            DeckSelect { Layout.fillWidth: true; model: config.keyboardLayoutsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
-            DeckSelect { Layout.fillWidth: true; model: config.keyboardVariantsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
+            DeckSelect { Accessible.name: "Keyboard layout"; Layout.fillWidth: true; model: config.keyboardLayoutsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
+            DeckSelect { Accessible.name: "Layout variant"; Layout.fillWidth: true; model: config.keyboardVariantsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
         }
         Text { text: "KEYBOARD MODEL"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
-        DeckSelect { Layout.fillWidth: true; model: config.keyboardModelsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
+        DeckSelect { Accessible.name: "Keyboard model"; Layout.fillWidth: true; model: config.keyboardModelsModel; textRole: "label"; currentIndex: model.currentIndex; onActivated: model.currentIndex = index }
         Text { text: "TEST TERMINAL"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
-        TextField { Layout.fillWidth: true; placeholderText: "Signal check: type here to test your keyboard…"; selectByMouse: true }
+        TextField {
+            Accessible.name: "Test keyboard layout"
+            Layout.fillWidth: true; implicitHeight: 44
+            placeholderText: "Signal check: type here to test your keyboard…"
+            color: "#eee8ff"; placeholderTextColor: "#8e99ad"
+            selectionColor: "#704b9d"; selectedTextColor: "#ffffff"
+            leftPadding: 12; rightPadding: 12; selectByMouse: true
+            background: Rectangle { color: "#111823"; border.color: parent.activeFocus ? "#79efb7" : "#514060" }
+        }
         Text { text: "The test field uses the live session's current layout."; color: "#8e99ad"; font.pixelSize: 12; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Item { Layout.fillHeight: true }
     }

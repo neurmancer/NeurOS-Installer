@@ -16,6 +16,8 @@ case "$mode" in
     state=$(realpath -e -- "$state")
     cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$state/OVMF_VARS.fd"
     qemu-img create -f qcow2 "$state/disk.qcow2" 32G
+    printf 'Created VM state in %s\n' "$state"
+    exit 0
     ;;
   install|boot)
     if [[ "$mode" == install ]]; then

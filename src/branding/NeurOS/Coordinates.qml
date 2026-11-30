@@ -5,7 +5,35 @@ import QtQuick.Layouts
 Item {
     id: root
     implicitWidth: 800; implicitHeight: 560
-    property string selectedRegion: config.currentTimezoneCode.split('/')[0]
+    property string selectedRegion: ""
+    function syncLocation() {
+        let code = config.currentTimezoneCode || ""
+        let slash = code.indexOf("/")
+        if (slash < 0) return
+        let region = code.substring(0, slash)
+        let i = regions.indexOfValue(region)
+        if (i < 0) return
+        selectedRegion = region
+        regions.currentIndex = i
+        config.regionalZonesModel.region = region
+        zones.currentIndex = zones.indexOfValue(code.substring(slash + 1))
+    }
+    function syncLocales() {
+        let language = config.currentLanguageCode || ""
+        let formats = config.currentLCCode || ""
+        languageSelect.currentIndex = config.supportedLocales.indexOf(language)
+        formatsSelect.currentIndex = config.supportedLocales.indexOf(formats)
+        languageSelect.displayText = language || "Automatic"
+        formatsSelect.displayText = formats || "Automatic"
+    }
+    Component.onCompleted: { Qt.callLater(syncLocation); Qt.callLater(syncLocales) }
+    Connections {
+        target: config
+        function onCurrentTimezoneCodeChanged() { Qt.callLater(root.syncLocation) }
+        function onCurrentLanguageCodeChanged() { Qt.callLater(root.syncLocales) }
+        function onCurrentLCCodeChanged() { Qt.callLater(root.syncLocales) }
+        function onCurrentLCStatusChanged() { Qt.callLater(root.syncLocales) }
+    }
     Rectangle { anchors.fill: parent; color: "#090d14" }
     ColumnLayout {
         anchors.fill: parent; anchors.margins: 28; spacing: 16
@@ -18,25 +46,29 @@ Item {
             Text { text: "SYSTEM LANGUAGE"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
             Text { text: "REGIONAL FORMATS"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
             DeckSelect {
+                id: languageSelect; objectName: "languageSelect"; Accessible.name: "System language"
                 Layout.fillWidth: true; model: config.supportedLocales
-                currentIndex: Math.max(0, model.indexOf(config.currentLanguageCode))
+                currentIndex: model.indexOf(config.currentLanguageCode)
+                displayText: config.currentLanguageCode || "Automatic"
                 onActivated: config.currentLanguageCode = currentText
             }
             DeckSelect {
+                id: formatsSelect; objectName: "formatsSelect"; Accessible.name: "Regional formats"
                 Layout.fillWidth: true; model: config.supportedLocales
-                currentIndex: Math.max(0, model.indexOf(config.currentLCCode))
+                currentIndex: model.indexOf(config.currentLCCode)
+                displayText: config.currentLCCode || "Automatic"
                 onActivated: config.currentLCCode = currentText
             }
             Text { text: "REGION"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
             Text { text: "TIME ZONE"; color: "#b391e5"; font.family: "DejaVu Sans Mono"; font.pixelSize: 10 }
             DeckSelect {
-                id: regions; Layout.fillWidth: true; model: config.regionModel; textRole: "name"; valueRole: "key"
-                Component.onCompleted: { let i = indexOfValue(root.selectedRegion); if (i >= 0) currentIndex = i; config.regionalZonesModel.region = root.selectedRegion; zones.syncSelection() }
+                id: regions; objectName: "regionSelect"; Accessible.name: "Region"; Layout.fillWidth: true; model: config.regionModel; textRole: "name"; valueRole: "key"
+                onCountChanged: Qt.callLater(root.syncLocation)
                 onActivated: { root.selectedRegion = currentValue; config.regionalZonesModel.region = currentValue; zones.currentIndex = 0; if (zones.count) config.setCurrentLocation(root.selectedRegion, zones.currentValue) }
             }
             DeckSelect {
-                id: zones; Layout.fillWidth: true; model: config.regionalZonesModel; textRole: "name"; valueRole: "key"
-                function syncSelection() { let key = config.currentTimezoneCode.substring(root.selectedRegion.length + 1); let i = indexOfValue(key); currentIndex = i }
+                id: zones; objectName: "zoneSelect"; Accessible.name: "Time zone"; Layout.fillWidth: true; model: config.regionalZonesModel; textRole: "name"; valueRole: "key"
+                onCountChanged: Qt.callLater(root.syncLocation)
                 onActivated: config.setCurrentLocation(root.selectedRegion, currentValue)
             }
         }
