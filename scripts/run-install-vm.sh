@@ -36,12 +36,19 @@ case "$mode" in
 esac
 
 module_dir="$(dirname -- "$(dirname -- "$(realpath -e -- "$0")")")/../NeurOS-ISO/build/qemu-modules/usr/lib/qemu"
-if [[ -z ${QEMU_MODULE_DIR:-} && -d "$module_dir" ]]; then
-  export QEMU_MODULE_DIR="$module_dir"
+if [[ -z ${QEMU_MODULE_DIR+x} && -d "$module_dir" ]]; then
+  if (ulimit -c 0; QEMU_MODULE_DIR="$module_dir" qemu-system-x86_64 -device help >/dev/null 2>&1) 2>/dev/null; then
+    export QEMU_MODULE_DIR="$module_dir"
+  else
+    echo 'Ignoring incompatible cached QEMU graphics modules.' >&2
+  fi
 fi
-display=VGA
-if qemu-system-x86_64 -device help | grep 'name "virtio-vga"' >/dev/null; then
+devices=$(qemu-system-x86_64 -device help) || { echo 'Cannot inspect QEMU devices.' >&2; exit 1; }
+display='standard VGA'
+display_args=(-vga std)
+if grep -F 'name "virtio-vga"' <<< "$devices" >/dev/null; then
   display=virtio-vga
+  display_args=(-device virtio-vga)
 fi
 printf 'Using QEMU display device: %s\n' "$display"
 accel=tcg,thread=multi
@@ -53,7 +60,7 @@ args=(
   -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd
   -drive "if=pflash,format=raw,file=$state/OVMF_VARS.fd"
   -drive "if=virtio,format=qcow2,file=$state/disk.qcow2"
-  -device "$display" -display gtk -device qemu-xhci -device usb-tablet
+  "${display_args[@]}" -display gtk -device qemu-xhci -device usb-tablet
   -device intel-hda -device hda-duplex
   -netdev user,id=net0 -device virtio-net-pci,netdev=net0
   -serial "file:$state/serial.log"
