@@ -68,9 +68,10 @@ class BackendTests(unittest.TestCase):
                 root = Path(directory)
                 (root / "etc").mkdir()
                 (root / "etc/os-release").touch()
-                operations = [{"source": "netinstall", "install": selection}] if selection else None
+                operations = {"neurosAppFirefox": "firefox" in selection,
+                              "neurosAppDolphin": "dolphin" in selection}
                 def value(key):
-                    return directory if key == "rootMountPoint" else operations
+                    return directory if key == "rootMountPoint" else operations.get(key)
                 result = types.SimpleNamespace(returncode=0, stdout="", stderr="")
                 with patch.object(storage, "value", side_effect=value), patch.object(mod.subprocess, "run", return_value=result) as run:
                     self.assertIsNone(mod.run())
@@ -79,28 +80,53 @@ class BackendTests(unittest.TestCase):
 
     def test_invalid_application_selection_never_runs_pacman(self):
         mod = module("neurosapps")
-        for operations in ("invalid", [None], [{"install": "firefox"}], [{"install": [None]}]):
+        for operations in ({}, {"neurosAppFirefox": True},
+                           {"neurosAppFirefox": True, "neurosAppDolphin": 1},
+                           {"neurosAppFirefox": "yes", "neurosAppDolphin": False}):
             with self.subTest(operations=operations), tempfile.TemporaryDirectory() as directory:
                 (Path(directory) / "etc").mkdir()
                 (Path(directory) / "etc/os-release").touch()
                 def value(key):
-                    return directory if key == "rootMountPoint" else operations
+                    return directory if key == "rootMountPoint" else operations.get(key)
                 with patch.object(storage, "value", side_effect=value), patch.object(mod.subprocess, "run") as run:
                     self.assertEqual(mod.run()[0], "Invalid application selection")
                     run.assert_not_called()
 
-    def test_application_selection_supports_rich_entries_and_reports_missing_package(self):
+    def test_application_selection_reports_missing_package(self):
         mod = module("neurosapps")
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "etc").mkdir()
             (Path(directory) / "etc/os-release").touch()
             def value(key):
-                return directory if key == "rootMountPoint" else [{"try_install": [{"package": "firefox"}]}]
+                return directory if key == "rootMountPoint" else {"neurosAppFirefox": True, "neurosAppDolphin": False}.get(key)
             good = types.SimpleNamespace(returncode=0, stdout="", stderr="")
             bad = types.SimpleNamespace(returncode=1, stdout="", stderr="not installed")
             with patch.object(storage, "value", side_effect=value), patch.object(mod.subprocess, "run", side_effect=[good, bad]) as run:
                 self.assertEqual(mod.run()[0], "Application unavailable")
                 self.assertTrue(all("-R" not in call.args[0] for call in run.call_args_list))
+
+    def test_preflight_rejects_missing_or_invalid_app_choices_before_partitioning(self):
+        mod = module("neurospreflight")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            snapshot = root / "disks.json"
+            snapshot.write_text('{"blockdevices": []}')
+            image = root / "airootfs.sfs"
+            image.touch()
+            real_path = Path
+            def fixture_path(value):
+                if str(value) == '/run/neuros-installer/disks.json':
+                    return snapshot
+                if str(value) == '/run/archiso/bootmnt/neuros/x86_64/airootfs.sfs':
+                    return image
+                return real_path(value)
+            with patch.object(mod, "Path", side_effect=fixture_path), \
+                 patch.object(mod.subprocess, "check_output", return_value=b'{"blockdevices": []}'):
+                for selection in ({}, {"neurosAppFirefox": True}, {"neurosAppFirefox": True, "neurosAppDolphin": "yes"}):
+                    with self.subTest(selection=selection), patch.object(storage, "value", side_effect=selection.get):
+                        self.assertEqual(mod.run()[0], "Invalid application selection")
+                with patch.object(storage, "value", side_effect={"neurosAppFirefox": True, "neurosAppDolphin": False}.get):
+                    self.assertIsNone(mod.run())
 
     def test_boot_setup_selects_neuros_kernel_and_builds_target_boot_set(self):
         mod = module("neurosboot")

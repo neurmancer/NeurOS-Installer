@@ -12,7 +12,7 @@ mkdir -p "$scratch/modules" "$scratch/branding" "$scratch/cache" "$scratch/runti
 chmod 700 "$scratch/runtime"
 ln -s /usr/share/calamares/qml "$scratch/qml"
 ln -s "$root/src/branding/NeurOS" "$scratch/branding/NeurOS"
-cp "$root"/src/etc/calamares/modules/{welcome,localeq,keyboardq,netinstall}.conf "$scratch/modules/"
+cp "$root"/src/etc/calamares/modules/{welcomeq,localeq,keyboardq,notesqml,usersq}.conf "$scratch/modules/"
 cat > "$scratch/settings.conf" <<'EOF'
 ---
 modules-search: [ local ]
@@ -25,7 +25,7 @@ disable-cancel-during-exec: true
 hide-back-and-next-during-exec: true
 quit-at-end: false
 sequence:
-  - show: [ welcome, localeq, keyboardq, netinstall ]
+  - show: [ welcomeq, localeq, keyboardq, notesqml, usersq, summaryq ]
 EOF
 
 set +e
@@ -39,11 +39,18 @@ set +e
 )
 status=$?
 set -e
-if [[ $status != 124 ]] || ! grep -q 'Coordinates.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
+if [[ -n ${NEUROS_UI_LOG:-} ]]; then cp "$scratch/calamares.log" "$NEUROS_UI_LOG"; fi
+if [[ $status != 124 ]] || ! grep -q 'Welcome.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
+    || ! grep -q 'Coordinates.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
     || ! grep -q 'InputDeck.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
-    || grep -q 'QML error:' "$scratch/calamares.log"; then
+    || ! grep -q 'Identity.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
+    || ! grep -q 'AppLoadout.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
+    || ! grep -q 'NeurOS/summaryq.qml.*QQmlComponent::Ready' "$scratch/calamares.log" \
+    || ! grep -q 'NeurOS/calamares-sidebar.qml' "$scratch/calamares.log" \
+    || ! grep -q 'NeurOS/calamares-navigation.qml' "$scratch/calamares.log" \
+    || grep -Eq 'QML error:|ReferenceError:|TypeError:|QQuickWidget:.*error|\.qml:[0-9]+:[0-9]+:' "$scratch/calamares.log"; then
   cat "$scratch/calamares.log" >&2
   echo "Calamares UI loading check failed (exit $status)." >&2
   exit 1
 fi
-echo 'Calamares loaded the branded locale and keyboard QML pages (offscreen).'
+echo 'Calamares loaded the branded QML pages and navigation (offscreen).'

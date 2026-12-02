@@ -6,6 +6,25 @@ it is development software until its complete path has been tested.
 
 ## Recorded evidence
 
+- Subsequent QML app-selection work stores Firefox and Dolphin choices as
+  Calamares boolean values; preflight rejects missing or invalid choices before
+  partition jobs. A deferred final-review refresh avoids a GlobalStorage mutex
+  deadlock reproduced in Calamares. Offscreen and host tests are development
+  evidence only; the new flow has not been installed or boot-tested in a VM.
+
+- On December 2, an activation test of the real Calamares locale module
+  reproduced a UI stall when a deliberately slow `timedatectl` was invoked
+  synchronously. `adjustLiveTimezone: false` avoids the live-session call;
+  Calamares still creates its target timezone job. The controlled regression
+  and 17 installer host tests passed. The user's VM freeze is consistent with
+  this issue, but its cause has not yet been confirmed in the guest.
+
+- Current development work corrects the QML view/exec module pairing and adds
+  the branded QML navigation and review. Sixteen host tests and the offscreen
+  Calamares page-loading check passed; these include mock interaction tests,
+  not a live partition or account-creation test. The December 1 installer
+  `0.1.0-10` image predates the pairing fix and is not an installation candidate.
+
 - Eleven host preview checks passed for fonts, navigation and validation. These
   do not validate Calamares or an installation.
 - The November 25 ISO's saved manifest and embedded package list identify

@@ -5,8 +5,8 @@ welcomeExpandingLogo: true
 windowExpanding: normal
 windowSize: 1180px,760px
 windowPlacement: center
-sidebar: widget
-navigation: widget
+sidebar: qml
+navigation: qml
 strings:
     productName: NeurOS
     shortProductName: NeurOS

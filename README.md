@@ -53,10 +53,13 @@ an SVG mark, the supplied purple/green wordmark, and a widget stylesheet.
 `stylesheet.qss` is the name Calamares discovers; `style.qss` is retained from the
 boilerplate as the editable source. Keep them synchronized when changing styles.
 
-The branding selects native Calamares widget navigation/sidebar. The existing
-`calamares-nav.qml` and `calamares-sidebar.qml` are visual studies only; they are
-not falsely wired to an undocumented Calamares navigation API. The standalone
-preview is not a Calamares module and does not launch Calamares.
+The Calamares flow uses QML welcome, locale, keyboard, app selection, identity and final-review
+pages styled after the preview. The QML sidebar and navigation use Calamares's
+ViewManager, including its execution-time button states. Account input goes to
+Calamares's users module and the review uses its partition summary and selected
+account, locale and applications. Partition selection remains a Calamares widget.
+The complete flow and installed account have not yet been validated in a VM.
+The standalone preview is not a Calamares module and does not launch Calamares.
 
 ## Actual installation (development)
 
@@ -72,8 +75,8 @@ Encryption and manual partitioning are disabled in this initial profile.
 The complete live filesystem supplies the desktop, Axon and Radioport; no
 network package downloads are required during installation. Firefox and Dolphin are preselected on the Applications page; deselecting either removes it from the copied target. Kitty remains required by the graphical interface. Retro-Bundle has a development package recipe but is not yet available as an installer selection.
 
-The launcher snapshots disk identity. `neurospreflight` compares it immediately
-before partition jobs. `neuroscleanup` removes live-only settings before the
+The launcher snapshots disk identity. `neurospreflight` compares it and checks
+the application choices immediately before partition jobs. `neuroscleanup` removes live-only settings before the
 Calamares users job creates the selected account. `neurosboot` generates the
 matching initramfs and stages systemd-boot → NeurOS → Linux. Cancel is available
 before installation, disabled during disk writes, and errors are reported by

@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+import libcalamares
 
 def pretty_name():
     return "Rechecking storage identity"
@@ -16,4 +17,7 @@ def run():
     current = json.loads(subprocess.check_output(['lsblk', '--json', '--bytes', '--nodeps', '--output', 'PATH,MAJ:MIN,SIZE,MODEL,SERIAL,WWN,RO,TYPE']))
     if disks(current) != disks(json.loads(snapshot.read_text())):
         return ('Storage changed', 'Restart the installer and review the disk operations again.')
+    selection = [libcalamares.globalstorage.value(key) for key in ('neurosAppFirefox', 'neurosAppDolphin')]
+    if any(type(value) is not bool for value in selection):
+        return ('Invalid application selection', 'Restart the installer and review the application choices before installing.')
     return None
