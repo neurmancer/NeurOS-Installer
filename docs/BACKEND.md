@@ -40,8 +40,11 @@ Kvantum from being mistaken for a QML Controls style.
 
 The preflight job compares all whole disks against the launch-time snapshot
 (path, major/minor, size, model, serial, WWN, read-only flag). It aborts when
-storage changes. This narrows, but cannot eliminate, hot-unplug races after the
-check. Review the actual Calamares summary and confirmation before installation.
+storage changes, either inventory is malformed or unreadable, no writable disk
+is present, or Calamares does not provide a recognized automatic partition
+choice with no swap. It does not inspect the planned partition list before the
+partition jobs, and it cannot eliminate hot-unplug races after the check. Review
+the actual Calamares summary and confirmation before installation.
 
 The optional-app QML page stores each choice as a boolean in GlobalStorage.
 Preflight rejects missing or non-boolean choices before partition jobs, and the
@@ -51,6 +54,9 @@ the older netinstall page. The final review defers GlobalStorage reads after
 its change signal because Calamares emits that signal while holding its mutex.
 The boot job checks the root and ESP filesystem types
 and selects the installed kernel whose package-base marker is `linux-neuros`.
+The cleanup, application and boot jobs report filesystem or command failures
+to Calamares and explicitly state that disk changes are not automatically undone.
+These messages do not imply rollback or successful recovery.
 
 Initial scope: offline UEFI, Secure Boot off, ext4, unencrypted FAT32 ESP at
 /boot. Full encryption, Btrfs and online selection need separate implementation

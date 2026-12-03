@@ -6,6 +6,38 @@ it is development software until its complete path has been tested.
 
 ## Recorded evidence
 
+- On December 2, the user reported that the installer worked in the VM but the
+  installation could not be finished because emulation was too slow. A native
+  isolated simulation used an extracted filesystem whose SHA-512 matched the
+  `neuros-2026.12.02.3-x86_64.iso` filesystem. It ran the image's actual
+  NeurOS Python jobs with simulated disk inventory, app choices and mount
+  probes. Real pacman removed Dolphin and retained Firefox; real cleanup
+  removed the live account and configuration and locked root. Real mkinitcpio,
+  bootctl and neuros-update-linux produced the initramfs and boot files. The
+  boot target was a directory, with ESP checks relaxed, not a FAT filesystem;
+  sysfs reflected the host, not the VM. Logs and the simulation harness are in
+  `build/install-simulation-20261202/`. Partitioning, Calamares's own jobs,
+  account creation, installation and independent boot were not tested.
+  An initial incomplete test environment also demonstrated that mkinitcpio
+  can print errors while exiting zero; investigate boot-job error detection.
+
+- The identity QML page passed an offscreen keyboard regression at Qt scale
+  factors 1 and 1.5 in an 800 × 520 logical viewport. It checks tab order,
+  text entry, password mismatch and correction, masking, and retained state
+  when the page is hidden and shown. The configuration object is a test double;
+  this does not establish Calamares's real validation or live VM behavior.
+
+- Current source reports target cleanup, application and boot command failures
+  to Calamares with a warning that disk changes are not automatically undone.
+  Isolated tests inject failures including initramfs generation and verify later
+  boot setup stops. No real failed installation or recovery was exercised.
+
+- Current source adds pre-partition checks for missing, malformed, duplicated,
+  read-only or changed disk inventories and unrecognized partition choices.
+  These paths have isolated regression coverage; Calamares's real partition
+  data and a complete installation have not yet been verified in a VM. The
+  December 2 `.3` ISO includes this change.
+
 - Subsequent QML app-selection work stores Firefox and Dolphin choices as
   Calamares boolean values; preflight rejects missing or invalid choices before
   partition jobs. A deferred final-review refresh avoids a GlobalStorage mutex

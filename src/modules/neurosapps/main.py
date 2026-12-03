@@ -11,6 +11,15 @@ def pretty_name():
 
 
 def run():
+    try:
+        result = _run()
+    except (OSError, subprocess.SubprocessError):
+        result = ("Application setup failed", "Could not apply application choices to the target.")
+    if result is not None:
+        return (result[0], result[1] + " Disk changes are not automatically undone.")
+    return None
+
+def _run():
     root = Path(libcalamares.globalstorage.value("rootMountPoint") or "/").resolve()
     if root == Path("/") or not (root / "etc/os-release").is_file():
         return ("Invalid target", "A mounted target system is required.")

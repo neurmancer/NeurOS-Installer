@@ -20,6 +20,8 @@ Item {
             let next = find(nav, "neurosNext")
             let quit = find(nav, "neurosQuit")
             if (!back || !next || !quit) throw new Error("Navigation button missing")
+            if (back.text !== "Back" || next.text !== "Next" || quit.text !== "Cancel & exit")
+                throw new Error("Mnemonic markers displayed incorrectly")
             if (back.enabled || next.enabled || !quit.enabled) throw new Error("Initial state ignored")
             ViewManager.nextEnabled = true
             ViewManager.backEnabled = true

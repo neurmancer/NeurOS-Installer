@@ -8,6 +8,15 @@ def pretty_name():
     return "Wiring the NeurOS boot sequence"
 
 def run():
+    try:
+        result = _run()
+    except (OSError, subprocess.SubprocessError):
+        result = ("Boot setup failed", "Could not complete the target boot setup.")
+    if result is not None:
+        return (result[0], result[1] + " Disk changes are not automatically undone.")
+    return None
+
+def _run():
     root = Path(libcalamares.globalstorage.value("rootMountPoint") or "/").resolve()
     if root == Path("/") or not (root / "etc/fstab").is_file():
         return ("Invalid target", "A mounted target with fstab is required.")
